@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>מערכת זימון פגישות – מרחב חיפה והצפון</title>
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, "Noto Sans Hebrew", sans-serif; margin: 0; background: #f5f7fb; color:#0f172a; }
+    .wrap { max-width: 720px; margin: 40px auto; background: #fff; border-radius: 16px; padding: 28px; box-shadow: 0 10px 30px rgba(0,0,0,.08); }
+    h1 { margin: 0 0 18px; font-size: 26px; }
+    p.sub { margin-top: -6px; color: #475569; }
+    form { display: grid; gap: 14px; margin-top: 16px; }
+    label { font-weight: 600; font-size: 14px; }
+    input, textarea, select {
+      width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 12px; border: 1px solid #cbd5e1; font-size: 16px; background: #fff;
+    }
+    textarea { min-height: 96px; resize: vertical; }
+    button {
+      padding: 12px 16px; border-radius: 12px; border: 0; font-size: 16px; font-weight: 700; cursor: pointer;
+      background: #0ea5e9; color: #fff; transition: transform .02s ease, opacity .2s;
+    }
+    button:disabled { opacity: .6; cursor: not-allowed; }
+    .row { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
+    .note { font-size: 13px; color: #64748b; }
+    .ok { color: #059669; font-weight: 700; }
+    .err { color: #dc2626; font-weight: 700; }
+    .footer { margin-top: 18px; font-size: 12px; color: #64748b; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>זימון פגישה</h1>
+    <p class="sub">מלאו את הפרטים ונשלח מייל טקסט פשוט אל: <b>Henliber@gmail.com</b></p>
+    <form id="bookForm">
+      <div>
+        <label for="requesterName">שם המבקש</label>
+        <input id="requesterName" name="requesterName" placeholder="השם שלך" required>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="agentName">שם הסוכן</label>
+          <input id="agentName" name="agentName" placeholder="שם הסוכן" required>
+        </div>
+        <div>
+          <label for="contactName">איש קשר בסוכנות</label>
+          <input id="contactName" name="contactName" placeholder="שם איש הקשר" required>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="phone">טלפון</label>
+          <input id="phone" name="phone" type="tel" placeholder="050-0000000" required>
+        </div>
+        <div>
+          <label for="participants">משתתפים</label>
+          <input id="participants" name="participants" placeholder="שמות המשתתפים">
+        </div>
+      </div>
+
+      <div>
+        <label for="subject">נושא הפגישה</label>
+        <textarea id="subject" name="subject" placeholder="כותרת/פירוט קצר לנושא הפגישה" required></textarea>
+      </div>
+
+      <button type="submit">שליחה</button>
+      <div id="status" class="note"></div>
+    </form>
+    <div class="footer">בנוי לפריסה מהירה ב‑Vercel. נדרש להגדיר מפתח RESEND_API_KEY בפרויקט.</div>
+  </div>
+
+  <script>
+    const form = document.getElementById('bookForm');
+    const status = document.getElementById('status');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      status.textContent = '';
+      const btn = form.querySelector('button');
+      btn.disabled = true;
+
+      const data = {
+        requesterName: form.requesterName.value.trim(),
+        agentName: form.agentName.value.trim(),
+        contactName: form.contactName.value.trim(),
+        phone: form.phone.value.trim(),
+        participants: form.participants.value.trim(),
+        subject: form.subject.value.trim(),
+      };
+
+      try {
+        const res = await fetch('/api/send', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        const json = await res.json();
+        if (res.ok) {
+          status.innerHTML = '✔️ <span class="ok">הטופס נשלח בהצלחה.</span>';
+          form.reset();
+        } else {
+          status.innerHTML = '❌ <span class="err">שגיאה בשליחה: ' + (json.error || 'בדוק את ההגדרות') + '</span>';
+        }
+      } catch (err) {
+        status.innerHTML = '❌ <span class="err">שגיאה בשליחה: ' + err.message + '</span>';
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

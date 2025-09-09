@@ -1,0 +1,13 @@
+{
+  "name": "appointment-booking-vercel",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "dev": "vercel dev",
+    "start": "node api/send.js"
+  },
+  "dependencies": {
+    "resend": "^3.4.0"
+  }
+}
